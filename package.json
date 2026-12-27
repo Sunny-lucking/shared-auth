@@ -1,0 +1,50 @@
+{
+  "name": "@peigexing/auth-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "培歌行统一登录共享核心与 Vue 组件：Cookie 解析、内网验票、API 客户端与登录弹窗（核心零依赖）",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./vue": {
+      "types": "./dist/vue-types/vue/index.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./vue/style.css": "./dist/vue.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build --config vite.vue.config.ts && vue-tsc -p tsconfig.vue.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "pinia": "^2.3.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "pinia": { "optional": true },
+    "vue": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "pinia": "^2.3.0",
+    "typescript": "^5.7.2",
+    "vite": "5.4.21",
+    "vue": "^3.5.13",
+    "vue-tsc": "^2.2.0"
+  }
+}

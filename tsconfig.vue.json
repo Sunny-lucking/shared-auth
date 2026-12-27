@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "outDir": "dist/vue-types",
+    "rootDir": "src",
+    "types": ["node"]
+  },
+  "include": ["src/vue/**/*.ts", "src/vue/**/*.vue", "src/client.ts", "src/types.ts"]
+}

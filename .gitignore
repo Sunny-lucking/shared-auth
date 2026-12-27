@@ -1,0 +1,15 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+
+# 系统与工具缓存
+.DS_Store
+Thumbs.db
+.dumate/
+*.log
