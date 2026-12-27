@@ -1,4 +1,4 @@
-export type ChannelGroup = 'game' | 'info' | 'tool';
+export type ChannelGroup = 'game' | 'travel' | 'life' | 'pet';
 
 export interface ChannelItem {
   /** 唯一标识 */
@@ -58,21 +58,13 @@ export const channels: ChannelItem[] = [
     badge: 'NEW',
   },
   {
-    id: 'news',
-    label: '旅行资讯',
-    desc: '攻略与动态',
-    icon: 'edit',
-    to: '/news',
-    group: 'info',
-  },
-  {
     id: 'guides',
     label: '旅游攻略',
     desc: '攻略 · 景点 · 足迹',
     icon: 'compass',
     to: '/',
     external: true,
-    group: 'info',
+    group: 'travel',
     badge: 'NEW',
   },
   {
@@ -80,7 +72,7 @@ export const channels: ChannelItem[] = [
     label: '活动',
     desc: '即将上线',
     icon: 'sparkles',
-    group: 'info',
+    group: 'life',
     disabled: true,
   },
   {
@@ -90,17 +82,7 @@ export const channels: ChannelItem[] = [
     icon: 'wallet',
     to: '/jz/',
     external: true,
-    group: 'tool',
-    badge: 'NEW',
-  },
-  {
-    id: 'meow',
-    label: '喵语翻译官',
-    desc: '听懂猫的话',
-    icon: 'volume',
-    to: 'https://123.249.108.2/meow/',
-    external: true,
-    group: 'tool',
+    group: 'life',
     badge: 'NEW',
   },
   {
@@ -110,7 +92,7 @@ export const channels: ChannelItem[] = [
     icon: 'flame',
     to: 'https://123.249.108.2/fit/',
     external: true,
-    group: 'tool',
+    group: 'life',
     badge: 'NEW',
   },
   {
@@ -120,7 +102,17 @@ export const channels: ChannelItem[] = [
     icon: 'book',
     to: '/tw/',
     external: true,
-    group: 'tool',
+    group: 'life',
+    badge: 'NEW',
+  },
+  {
+    id: 'meow',
+    label: '喵语翻译官',
+    desc: '听懂猫的话',
+    icon: 'volume',
+    to: 'https://123.249.108.2/meow/',
+    external: true,
+    group: 'pet',
     badge: 'NEW',
   },
   {
@@ -128,7 +120,7 @@ export const channels: ChannelItem[] = [
     label: '工具箱',
     desc: '即将上线',
     icon: 'route',
-    group: 'tool',
+    group: 'life',
     disabled: true,
   },
   {
@@ -136,13 +128,17 @@ export const channels: ChannelItem[] = [
     label: '投票',
     desc: '即将上线',
     icon: 'heart',
-    group: 'tool',
+    group: 'life',
     disabled: true,
   },
 ];
 
 export const groupLabels: Record<ChannelGroup, string> = {
-  game: '玩游戏',
-  info: '看资讯',
-  tool: '用工具',
+  game: '游戏',
+  travel: '旅游',
+  life: '生活',
+  pet: '宠物',
 };
+
+/** 任意门分组展示顺序 */
+export const groupOrder: ChannelGroup[] = ['travel', 'game', 'life', 'pet'];

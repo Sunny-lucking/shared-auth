@@ -3,7 +3,12 @@ export { default as LoginSheet } from "./LoginSheet.vue";
 export { default as AppHeader } from "./AppHeader.vue";
 export { default as HeaderActions } from "./HeaderActions.vue";
 export { default as ExploreMenu } from "./ExploreMenu.vue";
-export { channels, groupLabels } from "./channels.js";
+export { channels, groupLabels, groupOrder } from "./channels.js";
+export {
+  getVisitedChannels,
+  markChannelVisited,
+  shouldShowChannelBadge,
+} from "./channelVisited.js";
 export type { ChannelItem, ChannelGroup } from "./channels.js";
 export type { HeaderBrand, HeaderNavItem } from "./header.js";
 export {

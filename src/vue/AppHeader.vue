@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import HeaderActions from './HeaderActions.vue';
+import GuideTip from './GuideTip.vue';
 import SharedIcon from './SharedIcon.vue';
 import { useSpaNav } from './nav.js';
 import type { HeaderBrand, HeaderNavItem } from './header.js';
@@ -28,10 +29,29 @@ const props = withDefaults(
     back?: boolean;
     /** 游客点击「登录」时跳转的独立登录页路径；为空则打开共享登录弹窗 */
     loginTo?: string;
+    /** 首次进入应用时是否展示「任意门」新手指引，默认开启 */
+    guide?: boolean;
+    /** 新手指引的 localStorage 区分 key（每个应用不同）；不传则按路径前缀推断 */
+    guideKey?: string;
   }>(),
-  { nav: () => [], current: '', meTo: '/me', meExternal: false, explore: true, back: false, loginTo: '' },
+  {
+    nav: () => [],
+    current: '',
+    meTo: '/me',
+    meExternal: false,
+    explore: true,
+    back: false,
+    loginTo: '',
+    guide: true,
+    guideKey: '',
+  },
 );
 const emit = defineEmits<{ back: [] }>();
+
+const headerActionsRef = ref<InstanceType<typeof HeaderActions> | null>(null);
+function openExplore() {
+  headerActionsRef.value?.openExplore();
+}
 
 // 注意：变量不能叫 nav（会与模板里的 prop `nav` 重名）
 const spaNav = useSpaNav();
@@ -88,9 +108,17 @@ function goNav(e: MouseEvent, to: string) {
 
       <div class="px-actions">
         <slot name="actions" />
-        <HeaderActions :explore="explore" :me-to="meTo" :me-external="meExternal" :login-to="loginTo" />
+        <HeaderActions
+          ref="headerActionsRef"
+          :explore="explore"
+          :me-to="meTo"
+          :me-external="meExternal"
+          :login-to="loginTo"
+        />
       </div>
     </div>
+
+    <GuideTip v-if="explore && guide" :guide-key="guideKey" @open-explore="openExplore" />
   </header>
 </template>
 

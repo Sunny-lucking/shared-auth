@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import SharedIcon from './SharedIcon.vue';
-import { channels, groupLabels, type ChannelGroup, type ChannelItem } from './channels.js';
+import { channels, groupLabels, groupOrder, type ChannelGroup, type ChannelItem } from './channels.js';
+import { getVisitedChannels, markChannelVisited, shouldShowChannelBadge } from './channelVisited.js';
 
 /**
  * 「任意门」探索面板（各应用共用，来源同小账本）：
@@ -26,10 +27,20 @@ const panelStyle = computed(() => {
 const toast = ref('');
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** 已访问过的任意门入口（访问后隐藏对应 NEW 角标） */
+const visited = reactive(new Set<string>(typeof localStorage !== 'undefined' ? getVisitedChannels() : []));
+function syncVisited() {
+  visited.clear();
+  for (const id of getVisitedChannels()) visited.add(id);
+}
+function badgeVisible(item: ChannelItem) {
+  return shouldShowChannelBadge(item.badge, item.id, visited);
+}
+
 // 分组展示：6 个以内平铺，超过才分组
 const grouped = channels.length > 6;
 const groups: { key: ChannelGroup; label: string; items: ChannelItem[] }[] = (
-  ['game', 'info', 'tool'] as ChannelGroup[]
+  groupOrder
 )
   .map((key) => ({
     key,
@@ -43,8 +54,10 @@ function close() {
   open.value = false;
 }
 
-function toggle() {
-  if (!open.value && triggerEl.value) {
+function openPanel() {
+  if (open.value) return;
+  syncVisited();
+  if (triggerEl.value) {
     const r = triggerEl.value.getBoundingClientRect();
     // 手机端由 CSS 变成底部抽屉；桌面端在顶栏下方展开（靠左时改为左对齐，避免超出视口）
     if (!isMobile.value && r.left < 260) {
@@ -59,8 +72,19 @@ function toggle() {
       anchor.bottom = undefined;
     }
   }
-  open.value = !open.value;
+  open.value = true;
 }
+
+function toggle() {
+  if (open.value) {
+    open.value = false;
+    return;
+  }
+  openPanel();
+}
+
+// 供外部（新手指引「打开任意门看看」）主动展开面板
+defineExpose({ open: openPanel, close });
 
 function go(item: ChannelItem) {
   close();
@@ -70,6 +94,9 @@ function go(item: ChannelItem) {
     toastTimer = setTimeout(() => (toast.value = ''), 2000);
     return;
   }
+  // 点击访问后记录该入口，回来时对应的 NEW 角标不再显示
+  markChannelVisited(item.id);
+  visited.add(item.id);
   // 任意门里的各应用都属于培歌行主站或独立子应用，统一整页跳转
   if (item.to) location.assign(item.to);
 }
@@ -84,9 +111,13 @@ function onKey(e: KeyboardEvent) {
 function onMqChange(e: MediaQueryListEvent) {
   isMobile.value = e.matches;
 }
+function onWindowFocus() {
+  syncVisited();
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('click', onDocClick);
   document.addEventListener('keydown', onKey);
+  window.addEventListener('focus', onWindowFocus);
   mq = window.matchMedia('(max-width: 640px)');
   isMobile.value = mq.matches;
   mq.addEventListener('change', onMqChange);
@@ -94,6 +125,7 @@ if (typeof document !== 'undefined') {
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick);
   document.removeEventListener('keydown', onKey);
+  window.removeEventListener('focus', onWindowFocus);
   mq?.removeEventListener('change', onMqChange);
   if (toastTimer) clearTimeout(toastTimer);
 });
@@ -127,7 +159,7 @@ onBeforeUnmount(() => {
             <button v-for="item in flat" :key="item.id" class="px-explore-cell" :class="{ disabled: item.disabled }" type="button" @click="go(item)">
               <span class="px-explore-ico-wrap">
                 <span class="px-explore-ico"><SharedIcon :name="item.icon" :size="21" /></span>
-                <i v-if="item.badge" class="px-explore-badge">{{ item.badge }}</i>
+                <i v-if="badgeVisible(item)" class="px-explore-badge">{{ item.badge }}</i>
               </span>
               <span class="px-explore-label">{{ item.label }}</span>
               <span class="px-explore-desc">{{ item.desc }}</span>
@@ -141,7 +173,7 @@ onBeforeUnmount(() => {
                 <button v-for="item in g.items" :key="item.id" class="px-explore-cell" type="button" @click="go(item)">
                   <span class="px-explore-ico-wrap">
                     <span class="px-explore-ico"><SharedIcon :name="item.icon" :size="21" /></span>
-                    <i v-if="item.badge" class="px-explore-badge">{{ item.badge }}</i>
+                    <i v-if="badgeVisible(item)" class="px-explore-badge">{{ item.badge }}</i>
                   </span>
                   <span class="px-explore-label">{{ item.label }}</span>
                   <span class="px-explore-desc">{{ item.desc }}</span>

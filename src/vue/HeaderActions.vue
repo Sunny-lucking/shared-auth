@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useAuthStore } from './store.js';
 import { useSpaNav } from './nav.js';
 import ExploreMenu from './ExploreMenu.vue';
@@ -35,11 +36,19 @@ function onLogin(e: MouseEvent) {
   }
   auth.openLogin();
 }
+
+const exploreRef = ref<InstanceType<typeof ExploreMenu> | null>(null);
+
+/** 供公共头部的新手指引调用：直接展开任意门面板 */
+function openExplore() {
+  exploreRef.value?.open();
+}
+defineExpose({ openExplore });
 </script>
 
 <template>
   <div class="px-account">
-    <ExploreMenu v-if="explore" />
+    <ExploreMenu v-if="explore" ref="exploreRef" />
 
     <button v-if="!auth.user" type="button" class="px-login" @click="onLogin">登录</button>
 
